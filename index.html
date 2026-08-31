@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ironboard</title>
+<meta name="description" content="A standalone WOD timer for CrossFit-style workouts — runs, rounds, and splits, tracked round by round.">
+<meta name="theme-color" content="#17140f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ironboard">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Silkscreen:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg: #17140f;
+    --grain-a: rgba(255,255,255,0.02);
+    --surface: #221d16;
+    --surface-2: #2d2619;
+    --border: #453b2c;
+    --text: #f3ecdf;
+    --text-dim: #a79a87;
+    --text-faint: #6f6353;
+    --accent: #ff5a1f;
+    --accent-soft: #4a2312;
+    --good: #5fb77e;
+    --good-bg: #1e3226;
+    --warn: #e8b93f;
+    --warn-bg: #332711;
+    --focus: #ffb27a;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    -webkit-user-select: none; user-select: none;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse at 50% -10%, rgba(255,90,31,0.08), transparent 55%),
+      repeating-linear-gradient(0deg, var(--grain-a) 0px, transparent 1px, transparent 2px, var(--grain-a) 3px);
+    background-attachment: fixed;
+  }
+  ::selection { background: var(--accent); color: #1a0d05; }
+  button { font-family: inherit; }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+  #app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; padding: env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0); }
+
+  /* ---------- Header / chrome ---------- */
+  .topbar {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 22px 20px 6px;
+  }
+  .brand { font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.7rem; letter-spacing: 0.03em; color: var(--text); }
+  .brand span { color: var(--accent); }
+  .link-btn {
+    background: none; border: none; color: var(--text-dim); font-size: 0.85rem;
+    font-weight: 500; padding: 8px 4px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .link-btn:active { color: var(--accent); }
+
+  .content { flex: 1; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 16px; }
+
+  /* ---------- Home: workout cards (plates on the rack) ---------- */
+  .home-lede { color: var(--text-dim); font-size: 0.92rem; line-height: 1.5; padding: 0 2px 4px; }
+  .wod-card {
+    position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 18px 20px 20px; cursor: pointer; overflow: hidden;
+  }
+  .wod-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--accent);
+  }
+  .wod-card:active { background: var(--surface-2); }
+  .wod-card .wod-name { font-family: 'Teko', sans-serif; font-weight: 700; font-size: 2.1rem; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
+  .wod-card .wod-desc { color: var(--text-dim); font-size: 0.88rem; margin-top: 6px; line-height: 1.45; }
+  .wod-card .wod-tag { display: inline-block; margin-top: 10px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent-soft); background: var(--accent-soft); padding: 3px 8px; border-radius: 3px; }
+
+  /* ---------- Timer board (the wall clock) ---------- */
+  .timer-board {
+    background: #0e0c09; border: 1px solid var(--border); border-radius: 6px;
+    padding: 22px 10px 16px; text-align: center;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.4), inset 0 2px 18px rgba(0,0,0,0.55);
+  }
+  .timer-board .clock {
+    font-family: 'Silkscreen', monospace; font-weight: 700; font-size: 3.1rem; line-height: 1;
+    color: var(--accent); text-shadow: 0 0 18px rgba(255,90,31,0.45), 0 0 2px rgba(255,90,31,0.6);
+    font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+  }
+  .timer-board.is-paused .clock { color: var(--warn); text-shadow: 0 0 18px rgba(232,185,63,0.4); }
+  .timer-board .phase-tag {
+    margin-top: 10px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--text-faint);
+  }
+  .timer-board .phase-tag b { color: var(--warn); font-weight: 600; }
+
+  /* ---------- Scoreboard header (phase / round) ---------- */
+  .scoreboard { text-align: center; padding: 4px 0 2px; }
+  .scoreboard .headline {
+    font-family: 'Teko', sans-serif; font-weight: 700; font-size: 2.6rem; line-height: 1;
+    text-transform: uppercase; letter-spacing: 0.01em;
+  }
+  .scoreboard .headline em { color: var(--accent); font-style: normal; }
+  .scoreboard .subline { color: var(--text-dim); font-size: 0.88rem; margin-top: 4px; }
+
+  /* ---------- Big action buttons ---------- */
+  .btn {
+    display: block; width: 100%; border: none; border-radius: 4px;
+    padding: 22px; font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.5rem;
+    letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #1a0a03; border-color: var(--accent); }
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border); color: var(--text-dim);
+    font-family: 'IBM Plex Sans', sans-serif; font-weight: 600; text-transform: none; letter-spacing: normal;
+    padding: 13px; font-size: 0.88rem; border-radius: 4px;
+  }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+
+  /* ---------- Chalkboard checklist (movements) ---------- */
+  .checklist { display: flex; flex-direction: column; gap: 10px; }
+  .check-row {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    padding: 16px 18px; cursor: pointer;
+  }
+  .check-row .box {
+    flex: 0 0 26px; width: 26px; height: 26px; border-radius: 3px; border: 2px solid var(--text-faint);
+    display: flex; align-items: center; justify-content: center; font-size: 1rem; color: transparent;
+  }
+  .check-row .label { font-size: 1.08rem; font-weight: 500; }
+  .check-row .reps { font-family: 'Teko', sans-serif; font-weight: 600; color: var(--accent); }
+  .check-row.done { background: var(--good-bg); border-color: var(--good); }
+  .check-row.done .box { border-color: var(--good); background: var(--good); color: #0c1f13; }
+  .check-row.done .label { color: var(--text-dim); text-decoration: line-through; text-decoration-color: var(--text-faint); }
+  .check-row.done .reps { color: var(--good); }
+
+  /* ---------- Splits (results tally, chalk marks) ---------- */
+  .splits-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); padding: 2px 2px 0; }
+  .splits { display: flex; flex-direction: column; gap: 5px; max-height: 30vh; overflow-y: auto; }
+  .split-row {
+    display: flex; justify-content: space-between; font-size: 0.86rem;
+    padding: 8px 12px; background: var(--surface); border-radius: 3px; color: var(--text-dim);
+  }
+  .split-row b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Summary (whiteboard result line) ---------- */
+  .result-sheet { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .result-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 0.94rem;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .rlabel { color: var(--text-dim); }
+  .result-row .rvalue { font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.3rem; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* ---------- History (results whiteboard) ---------- */
+  .history-item { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 3px; padding: 14px 16px; }
+  .history-item .row1 { display: flex; justify-content: space-between; align-items: baseline; }
+  .history-item .row1 .hname { font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.25rem; text-transform: uppercase; }
+  .history-item .row1 .htime { font-family: 'Silkscreen', monospace; font-size: 1rem; color: var(--accent); }
+  .history-item .row2 { color: var(--text-faint); font-size: 0.78rem; margin-top: 3px; }
+
+  .empty-state { text-align: center; color: var(--text-faint); padding: 50px 20px; font-size: 0.92rem; line-height: 1.6; }
+  .empty-state .big-emoji { font-size: 2rem; display: block; margin-bottom: 10px; opacity: 0.6; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Workout definitions ---------- */
+  /* Add new WODs here later — each is a sequence of phases. */
+  var WORKOUTS = [
+    {
+      id: "murph",
+      name: "Murph",
+      description: "For time: 1 mile run, 100 pull-ups, 200 push-ups, 300 air squats, 1 mile run — partitioned here as 20 rounds of 5 / 10 / 15.",
+      tag: "Hero WOD",
+      phases: [
+        { type: "run", label: "Mile Run — Out" },
+        { type: "rounds", totalRounds: 20, exercises: [
+          { name: "Pull-ups", reps: 5 },
+          { name: "Push-ups", reps: 10 },
+          { name: "Air Squats", reps: 15 }
+        ] },
+        { type: "run", label: "Mile Run — Back" }
+      ]
+    }
+  ];
+
+  function getWorkout(id) {
+    for (var i = 0; i < WORKOUTS.length; i++) if (WORKOUTS[i].id === id) return WORKOUTS[i];
+    return null;
+  }
+
+  /* ---------- Persistence ---------- */
+  var STORAGE_KEY = "ironboard_v1";
+
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { activeSession: null, history: [] };
+      var parsed = JSON.parse(raw);
+      return { activeSession: parsed.activeSession || null, history: parsed.history || [] };
+    } catch (e) {
+      return { activeSession: null, history: [] };
+    }
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+  }
+
+  var store = loadStore();
+  var view = "home"; /* home | history */
+  var wakeLock = null;
+
+  /* ---------- Time helpers ---------- */
+  function fmtClock(ms) {
+    if (ms < 0) ms = 0;
+    var totalSec = Math.floor(ms / 1000);
+    var h = Math.floor(totalSec / 3600);
+    var m = Math.floor((totalSec % 3600) / 60);
+    var s = totalSec % 60;
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    if (h > 0) return h + ":" + pad(m) + ":" + pad(s);
+    return m + ":" + pad(s);
+  }
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) +
+      " · " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+
+  function elapsedMs(session) {
+    var end = session.pausedAt || Date.now();
+    return Math.max(0, end - session.startedAt - session.totalPausedMs);
+  }
+
+  /* ---------- Session lifecycle ---------- */
+  function startWorkout(workoutId) {
+    var workout = getWorkout(workoutId);
+    if (!workout) return;
+    store.activeSession = {
+      workoutId: workoutId,
+      startedAt: Date.now(),
+      pausedAt: null,
+      totalPausedMs: 0,
+      phaseIndex: 0,
+      roundNum: 1,
+      progress: newProgress(workout.phases[0]),
+      splits: [],
+      finished: false,
+      finishedAt: null
+    };
+    saveStore();
+    requestWakeLock();
+  }
+
+  function newProgress(phase) {
+    if (phase.type === "rounds") return phase.exercises.map(function () { return false; });
+    return null;
+  }
+
+  function currentPhase(session, workout) {
+    return workout.phases[session.phaseIndex];
+  }
+
+  function togglePause(session) {
+    if (session.pausedAt) {
+      session.totalPausedMs += Date.now() - session.pausedAt;
+      session.pausedAt = null;
+    } else {
+      session.pausedAt = Date.now();
+    }
+    saveStore();
+  }
+
+  function completeRunPhase(session, workout) {
+    var phase = currentPhase(session, workout);
+    session.splits.push({ type: "run", label: phase.label, atMs: elapsedMs(session) });
+    advancePhase(session, workout);
+  }
+
+  function tapExercise(session, workout, exIndex) {
+    var phase = currentPhase(session, workout);
+    if (phase.type !== "rounds" || session.progress[exIndex]) return;
+    session.progress[exIndex] = true;
+    if (session.progress.every(function (v) { return v; })) {
+      session.splits.push({ type: "round", roundNum: session.roundNum, atMs: elapsedMs(session) });
+      if (session.roundNum < phase.totalRounds) {
+        session.roundNum += 1;
+        session.progress = newProgress(phase);
+      } else {
+        advancePhase(session, workout);
+      }
+    }
+    saveStore();
+  }
+
+  function advancePhase(session, workout) {
+    session.phaseIndex += 1;
+    session.roundNum = 1;
+    if (session.phaseIndex >= workout.phases.length) {
+      finishWorkout(session, workout);
+      return;
+    }
+    session.progress = newProgress(workout.phases[session.phaseIndex]);
+    saveStore();
+  }
+
+  function finishWorkout(session, workout) {
+    session.finished = true;
+    session.finishedAt = elapsedMs(session);
+    store.history.unshift({
+      workoutId: workout.id,
+      name: workout.name,
+      date: new Date().toISOString(),
+      totalMs: session.finishedAt,
+      splits: session.splits
+    });
+    saveStore();
+    releaseWakeLock();
+  }
+
+  function endWorkoutEarly() {
+    if (!confirm("End this workout now? This attempt won't be saved to your log.")) return;
+    store.activeSession = null;
+    saveStore();
+    releaseWakeLock();
+  }
+
+  function dismissSummary() {
+    store.activeSession = null;
+    saveStore();
+  }
+
+  /* ---------- Wake Lock (best effort, keeps screen on) ---------- */
+  function requestWakeLock() {
+    if (!("wakeLock" in navigator)) return;
+    navigator.wakeLock.request("screen").then(function (lock) {
+      wakeLock = lock;
+    }).catch(function () {});
+  }
+  function releaseWakeLock() {
+    if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && store.activeSession && !store.activeSession.finished) {
+      requestWakeLock();
+    }
+  });
+
+  /* ---------- Rendering ---------- */
+  var app = document.getElementById("app");
+  var tickTimer = null;
+
+  function render() {
+    var session = store.activeSession;
+    var html = "";
+
+    if (session && !session.finished) {
+      html = renderActive(session);
+    } else if (session && session.finished) {
+      html = renderSummary(session);
+    } else if (view === "history") {
+      html = renderHistory();
+    } else {
+      html = renderHome();
+    }
+
+    app.innerHTML = html;
+    bindEvents();
+
+    var needsTick = session && !session.finished && !session.pausedAt;
+    if (needsTick && !tickTimer) {
+      tickTimer = setInterval(render, 500);
+    } else if (!needsTick && tickTimer) {
+      clearInterval(tickTimer);
+      tickTimer = null;
+    }
+  }
+
+  function topbar(right) {
+    return '<div class="topbar"><div class="brand">IRON<span>BOARD</span></div>' + (right || "<span></span>") + "</div>";
+  }
+
+  function renderHome() {
+    var s = "";
+    s += topbar('<button class="link-btn" data-action="nav-history">Log</button>');
+    s += '<div class="content">';
+    s += '<div class="home-lede">Chalk up. Pick today’s work.</div>';
+    for (var i = 0; i < WORKOUTS.length; i++) {
+      var w = WORKOUTS[i];
+      s += '<div class="wod-card" data-action="start" data-id="' + w.id + '">' +
+        '<div class="wod-name">' + w.name + "</div>" +
+        '<div class="wod-desc">' + w.description + "</div>" +
+        (w.tag ? '<span class="wod-tag">' + w.tag + "</span>" : "") +
+        "</div>";
+    }
+    s += "</div>";
+    return s;
+  }
+
+  function renderHistory() {
+    var s = "";
+    s += topbar('<button class="link-btn" data-action="nav-home">Board</button>');
+    s += '<div class="content">';
+    if (store.history.length === 0) {
+      s += '<div class="empty-state"><span class="big-emoji">⏱</span>No time on the board yet.<br>Finish a WOD to log it here.</div>';
+    } else {
+      for (var i = 0; i < store.history.length; i++) {
+        var h = store.history[i];
+        s += '<div class="history-item"><div class="row1"><span class="hname">' + h.name + '</span><span class="htime">' +
+          fmtClock(h.totalMs) + '</span></div><div class="row2">' + fmtDate(h.date) + "</div></div>";
+      }
+    }
+    s += "</div>";
+    return s;
+  }
+
+  function renderActive(session) {
+    var workout = getWorkout(session.workoutId);
+    var phase = currentPhase(session, workout);
+    var s = "";
+    s += topbar('<button class="link-btn" data-action="end">End</button>');
+
+    s += '<div class="content">';
+    s += '<div class="timer-board' + (session.pausedAt ? " is-paused" : "") + '">' +
+      '<div class="clock">' + fmtClock(elapsedMs(session)) + "</div>" +
+      '<div class="phase-tag">' + (session.pausedAt ? "<b>PAUSED</b> &middot; " : "") + workout.name + "</div></div>";
+
+    if (phase.type === "run") {
+      s += '<div class="scoreboard"><div class="headline">' + phase.label + '</div>' +
+        '<div class="subline">Tap in when you cross the line</div></div>';
+      s += '<button class="btn btn-primary" data-action="run-done">Finished Run</button>';
+    } else if (phase.type === "rounds") {
+      s += '<div class="scoreboard"><div class="headline">Round <em>' + session.roundNum + "</em> / " + phase.totalRounds + "</div>" +
+        '<div class="subline">Tap each movement as you finish it</div></div>';
+      s += '<div class="checklist">';
+      for (var i = 0; i < phase.exercises.length; i++) {
+        var ex = phase.exercises[i];
+        var done = session.progress[i];
+        s += '<div class="check-row' + (done ? " done" : "") + '" data-action="ex" data-idx="' + i + '">' +
+          '<span class="box">' + (done ? "✓" : "") + '</span>' +
+          '<span class="label"><span class="reps">' + ex.reps + '</span> ' + ex.name + "</span></div>";
+      }
+      s += "</div>";
+    }
+
+    s += '<div class="btn-row"><button class="btn btn-ghost" data-action="pause">' +
+      (session.pausedAt ? "Resume" : "Pause") + "</button></div>";
+
+    var splits = renderSplits(session);
+    if (splits) s += splits;
+
+    s += "</div>";
+    return s;
+  }
+
+  function renderSplits(session) {
+    if (session.splits.length === 0) return "";
+    var s = '<div class="splits-label">Splits</div><div class="splits">';
+    var rows = session.splits.slice().reverse();
+    for (var i = 0; i < rows.length; i++) {
+      var sp = rows[i];
+      var label = sp.type === "run" ? sp.label : "Round " + sp.roundNum;
+      s += '<div class="split-row"><span>' + label + "</span><b>" + fmtClock(sp.atMs) + "</b></div>";
+    }
+    s += "</div>";
+    return s;
+  }
+
+  function renderSummary(session) {
+    var workout = getWorkout(session.workoutId);
+    var s = "";
+    s += topbar(null);
+    s += '<div class="content">';
+    s += '<div class="scoreboard"><div class="headline">' + workout.name + " — Done</div></div>";
+    s += '<div class="timer-board"><div class="clock">' + fmtClock(session.finishedAt) + '</div><div class="phase-tag">Total Time</div></div>';
+
+    var runSplits = session.splits.filter(function (sp) { return sp.type === "run"; });
+    var roundSplits = session.splits.filter(function (sp) { return sp.type === "round"; });
+
+    s += '<div class="result-sheet">';
+    if (runSplits[0]) s += resultRow(runSplits[0].label, fmtClock(runSplits[0].atMs));
+    if (roundSplits.length > 0) {
+      var lastRoundsMs = roundSplits[roundSplits.length - 1].atMs;
+      var firstBaseMs = runSplits[0] ? runSplits[0].atMs : 0;
+      var roundsDuration = lastRoundsMs - firstBaseMs;
+      s += resultRow("Rounds (" + roundSplits.length + ")", fmtClock(roundsDuration));
+      s += resultRow("Avg round pace", fmtClock(roundsDuration / roundSplits.length));
+    }
+    if (runSplits[1]) {
+      var prevMs = roundSplits.length ? roundSplits[roundSplits.length - 1].atMs : (runSplits[0] ? runSplits[0].atMs : 0);
+      s += resultRow(runSplits[1].label, fmtClock(runSplits[1].atMs - prevMs));
+    }
+    s += "</div>";
+
+    s += '<button class="btn btn-primary" data-action="dismiss-summary">Back to Board</button>';
+    s += '<button class="btn btn-ghost" data-action="nav-history">View Log</button>';
+    s += "</div>";
+    return s;
+  }
+
+  function resultRow(label, value) {
+    return '<div class="result-row"><span class="rlabel">' + label + '</span><span class="rvalue">' + value + "</span></div>";
+  }
+
+  function bindEvents() {
+    var nodes = app.querySelectorAll("[data-action]");
+    nodes.forEach(function (node) {
+      node.addEventListener("click", function () {
+        var action = node.getAttribute("data-action");
+        var session = store.activeSession;
+        var workout = session ? getWorkout(session.workoutId) : null;
+        if (action === "start") startWorkout(node.getAttribute("data-id"));
+        else if (action === "nav-history") view = "history";
+        else if (action === "nav-home") view = "home";
+        else if (action === "run-done") completeRunPhase(session, workout);
+        else if (action === "ex") tapExercise(session, workout, parseInt(node.getAttribute("data-idx"), 10));
+        else if (action === "pause") togglePause(session);
+        else if (action === "end") endWorkoutEarly();
+        else if (action === "dismiss-summary") dismissSummary();
+        render();
+      });
+    });
+  }
+
+  render();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
