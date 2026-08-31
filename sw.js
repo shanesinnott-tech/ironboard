@@ -1,4 +1,4 @@
-const CACHE = "ironboard-v1";
+const CACHE = "ironboard-v2";
 const ASSETS = [
   "./",
   "./index.html",

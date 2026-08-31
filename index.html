@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Ironboard</title>
-<meta name="description" content="A standalone WOD timer for CrossFit-style workouts — runs, rounds, and splits, tracked round by round.">
+<meta name="description" content="A standalone WOD timer for CrossFit-style workouts — Hero WODs and the Girls, tracked round by round.">
 <meta name="theme-color" content="#17140f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -60,6 +60,7 @@
   }
   .brand { font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.7rem; letter-spacing: 0.03em; color: var(--text); }
   .brand span { color: var(--accent); }
+  .topbar-actions { display: flex; gap: 16px; align-items: center; }
   .link-btn {
     background: none; border: none; color: var(--text-dim); font-size: 0.85rem;
     font-weight: 500; padding: 8px 4px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.08em;
@@ -70,6 +71,10 @@
 
   /* ---------- Home: workout cards (plates on the rack) ---------- */
   .home-lede { color: var(--text-dim); font-size: 0.92rem; line-height: 1.5; padding: 0 2px 4px; }
+  .section-header {
+    font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.15rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-faint); padding: 10px 2px 4px; border-bottom: 1px solid var(--border);
+  }
   .wod-card {
     position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
     padding: 18px 20px 20px; cursor: pointer; overflow: hidden;
@@ -80,7 +85,9 @@
   .wod-card:active { background: var(--surface-2); }
   .wod-card .wod-name { font-family: 'Teko', sans-serif; font-weight: 700; font-size: 2.1rem; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; }
   .wod-card .wod-desc { color: var(--text-dim); font-size: 0.88rem; margin-top: 6px; line-height: 1.45; }
-  .wod-card .wod-tag { display: inline-block; margin-top: 10px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent-soft); background: var(--accent-soft); padding: 3px 8px; border-radius: 3px; }
+  .wod-card .wod-meta { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .wod-card .wod-tag { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent-soft); background: var(--accent-soft); padding: 3px 8px; border-radius: 3px; }
+  .wod-card .wod-format { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
 
   /* ---------- Timer board (the wall clock) ---------- */
   .timer-board {
@@ -143,6 +150,8 @@
   .check-row.done .box { border-color: var(--good); background: var(--good); color: #0c1f13; }
   .check-row.done .label { color: var(--text-dim); text-decoration: line-through; text-decoration-color: var(--text-faint); }
   .check-row.done .reps { color: var(--good); }
+  .check-row.ref-row { cursor: default; }
+  .check-row.ref-row .box { border-color: var(--border); }
 
   /* ---------- Splits (results tally, chalk marks) ---------- */
   .splits-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); padding: 2px 2px 0; }
@@ -153,25 +162,37 @@
   }
   .split-row b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-  /* ---------- Summary (whiteboard result line) ---------- */
-  .result-sheet { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
-  .result-row {
-    display: flex; justify-content: space-between; align-items: baseline;
-    padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 0.94rem;
-  }
-  .result-row:last-child { border-bottom: none; }
-  .result-row .rlabel { color: var(--text-dim); }
-  .result-row .rvalue { font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.3rem; color: var(--text); font-variant-numeric: tabular-nums; }
-
   /* ---------- History (results whiteboard) ---------- */
   .history-item { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 3px; padding: 14px 16px; }
-  .history-item .row1 { display: flex; justify-content: space-between; align-items: baseline; }
+  .history-item .row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .history-item .row1 .hname { font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.25rem; text-transform: uppercase; }
-  .history-item .row1 .htime { font-family: 'Silkscreen', monospace; font-size: 1rem; color: var(--accent); }
+  .history-item .row1 .htime { font-family: 'Silkscreen', monospace; font-size: 0.92rem; color: var(--accent); text-align: right; }
   .history-item .row2 { color: var(--text-faint); font-size: 0.78rem; margin-top: 3px; }
 
   .empty-state { text-align: center; color: var(--text-faint); padding: 50px 20px; font-size: 0.92rem; line-height: 1.6; }
   .empty-state .big-emoji { font-size: 2rem; display: block; margin-bottom: 10px; opacity: 0.6; }
+
+  /* ---------- Customize form / settings cards ---------- */
+  .phase-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .phase-card-title { font-family: 'Teko', sans-serif; font-weight: 600; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+  .phase-card-note { color: var(--text-faint); font-size: 0.82rem; }
+  .customize-form { display: flex; flex-direction: column; gap: 12px; }
+  .field-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.92rem; }
+  .field-row > span:first-child { color: var(--text-dim); }
+  .field-row input {
+    width: 84px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 4px; padding: 8px 10px; font-size: 0.95rem; font-family: 'IBM Plex Sans', sans-serif;
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .field-row input[type="text"] { width: 110px; text-align: left; }
+  .field-static > span:last-child { color: var(--text-faint); }
+  .toggle-row { cursor: pointer; padding: 4px 0; }
+  .switch { width: 44px; height: 26px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--border); position: relative; flex-shrink: 0; transition: background 0.15s, border-color 0.15s; }
+  .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: var(--text-faint); transition: transform 0.15s, background 0.15s; }
+  .switch.on { background: var(--accent-soft); border-color: var(--accent); }
+  .switch.on::after { transform: translateX(18px); background: var(--accent); }
+
+  .footer-note { text-align: center; color: var(--text-faint); font-size: 0.76rem; padding: 4px 0 2px; }
 </style>
 </head>
 <body>
@@ -180,29 +201,198 @@
 (function () {
   "use strict";
 
-  /* ---------- Workout definitions ---------- */
-  /* Add new WODs here later — each is a sequence of phases. */
+  /* ---------- Workout library ---------- */
+  /* Every workout is a name + a sequence of phases. Phase types:
+     run    { label }                                        — single cardio interval, tap when done
+     rounds { totalRounds | (exercises use .ladder), restSec?, exercises: [{ name, reps|ladder|detail }] }
+     amrap  { durationSec, exercises: [{ name, reps }] }      — as many rounds as possible in the cap
+     emom   { intervalSec, totalIntervals, exercises: [{ name, reps|detail }] } — every minute on the minute */
   var WORKOUTS = [
     {
-      id: "murph",
-      name: "Murph",
-      description: "For time: 1 mile run, 100 pull-ups, 200 push-ups, 300 air squats, 1 mile run — partitioned here as 20 rounds of 5 / 10 / 15.",
-      tag: "Hero WOD",
+      id: "murph", name: "Murph", category: "hero",
+      description: "For time: 1 mile run, 100 pull-ups, 200 push-ups, 300 air squats, 1 mile run — partitioned here as 20 rounds of 5/10/15.",
       phases: [
         { type: "run", label: "Mile Run — Out" },
         { type: "rounds", totalRounds: 20, exercises: [
-          { name: "Pull-ups", reps: 5 },
-          { name: "Push-ups", reps: 10 },
-          { name: "Air Squats", reps: 15 }
+          { name: "Pull-ups", reps: 5 }, { name: "Push-ups", reps: 10 }, { name: "Air Squats", reps: 15 }
         ] },
         { type: "run", label: "Mile Run — Back" }
       ]
+    },
+    {
+      id: "dt", name: "DT", category: "hero",
+      description: "5 rounds for time: 12 deadlifts, 9 hang power cleans, 6 push jerks (155/105 lb).",
+      phases: [ { type: "rounds", totalRounds: 5, exercises: [
+        { name: "Deadlifts (155/105)", reps: 12 }, { name: "Hang Power Cleans (155/105)", reps: 9 }, { name: "Push Jerks (155/105)", reps: 6 }
+      ] } ]
+    },
+    {
+      id: "randy", name: "Randy", category: "hero",
+      description: "For time: 75 power snatches (75/55 lb).",
+      phases: [ { type: "rounds", totalRounds: 1, exercises: [ { name: "Power Snatches (75/55)", reps: 75 } ] } ]
+    },
+    {
+      id: "nate", name: "Nate", category: "hero",
+      description: "AMRAP 20 minutes: 2 muscle-ups, 4 handstand push-ups, 8 kettlebell swings (70/53 lb).",
+      phases: [ { type: "amrap", durationSec: 1200, exercises: [
+        { name: "Muscle-ups", reps: 2 }, { name: "Handstand Push-ups", reps: 4 }, { name: "KB Swings (70/53)", reps: 8 }
+      ] } ]
+    },
+    {
+      id: "jt", name: "JT", category: "hero",
+      description: "21-15-9 for time: handstand push-ups, ring dips, push-ups.",
+      phases: [ { type: "rounds", exercises: [
+        { name: "Handstand Push-ups", ladder: [21, 15, 9] }, { name: "Ring Dips", ladder: [21, 15, 9] }, { name: "Push-ups", ladder: [21, 15, 9] }
+      ] } ]
+    },
+    {
+      id: "the-seven", name: "The Seven", category: "hero",
+      description: "7 rounds for time: 7 handstand push-ups, 7 thrusters (135), 7 knees-to-elbows, 7 deadlifts (245), 7 burpees, 7 kettlebell swings (70), 7 pull-ups.",
+      phases: [ { type: "rounds", totalRounds: 7, exercises: [
+        { name: "Handstand Push-ups", reps: 7 }, { name: "Thrusters (135)", reps: 7 }, { name: "Knees-to-Elbows", reps: 7 },
+        { name: "Deadlifts (245)", reps: 7 }, { name: "Burpees", reps: 7 }, { name: "KB Swings (70)", reps: 7 }, { name: "Pull-ups", reps: 7 }
+      ] } ]
+    },
+    {
+      id: "badger", name: "Badger", category: "hero",
+      description: "3 rounds for time: 30 squat cleans (95 lb), 30 pull-ups, 800m run.",
+      phases: [ { type: "rounds", totalRounds: 3, exercises: [
+        { name: "Squat Cleans (95)", reps: 30 }, { name: "Pull-ups", reps: 30 }, { name: "Run", detail: "800m" }
+      ] } ]
+    },
+    {
+      id: "danny", name: "Danny", category: "hero",
+      description: "AMRAP 20 minutes: 30 box jumps (24 in), 20 push presses (115 lb), 30 pull-ups.",
+      phases: [ { type: "amrap", durationSec: 1200, exercises: [
+        { name: "Box Jumps (24)", reps: 30 }, { name: "Push Press (115)", reps: 20 }, { name: "Pull-ups", reps: 30 }
+      ] } ]
+    },
+    {
+      id: "josh", name: "Josh", category: "hero",
+      description: "For time: overhead squats (95 lb) and pull-ups — 21-42, 15-30, 9-18.",
+      phases: [ { type: "rounds", exercises: [
+        { name: "Overhead Squats (95)", ladder: [21, 15, 9] }, { name: "Pull-ups", ladder: [42, 30, 18] }
+      ] } ]
+    },
+    {
+      id: "glen", name: "Glen", category: "hero",
+      description: "For time: 30 clean and jerks (135/95 lb), 1 mile run, 10 rope climbs (15 ft), 1 mile run, 100 burpees.",
+      phases: [
+        { type: "rounds", totalRounds: 1, exercises: [ { name: "Clean & Jerks (135/95)", reps: 30 } ] },
+        { type: "run", label: "Mile Run" },
+        { type: "rounds", totalRounds: 1, exercises: [ { name: "Rope Climbs (15ft)", reps: 10 } ] },
+        { type: "run", label: "Mile Run" },
+        { type: "rounds", totalRounds: 1, exercises: [ { name: "Burpees", reps: 100 } ] }
+      ]
+    },
+
+    { id: "angie", name: "Angie", category: "girl",
+      description: "For time: 100 pull-ups, 100 push-ups, 100 sit-ups, 100 squats.",
+      phases: [ { type: "rounds", totalRounds: 1, exercises: [
+        { name: "Pull-ups", reps: 100 }, { name: "Push-ups", reps: 100 }, { name: "Sit-ups", reps: 100 }, { name: "Squats", reps: 100 }
+      ] } ]
+    },
+    { id: "barbara", name: "Barbara", category: "girl",
+      description: "5 rounds for time: 20 pull-ups, 30 push-ups, 40 sit-ups, 50 squats — 3 min rest between rounds.",
+      phases: [ { type: "rounds", totalRounds: 5, restSec: 180, exercises: [
+        { name: "Pull-ups", reps: 20 }, { name: "Push-ups", reps: 30 }, { name: "Sit-ups", reps: 40 }, { name: "Squats", reps: 50 }
+      ] } ]
+    },
+    { id: "chelsea", name: "Chelsea", category: "girl",
+      description: "EMOM 30 minutes: 5 pull-ups, 10 push-ups, 15 squats.",
+      phases: [ { type: "emom", intervalSec: 60, totalIntervals: 30, exercises: [
+        { name: "Pull-ups", reps: 5 }, { name: "Push-ups", reps: 10 }, { name: "Squats", reps: 15 }
+      ] } ]
+    },
+    { id: "cindy", name: "Cindy", category: "girl",
+      description: "AMRAP 20 minutes: 5 pull-ups, 10 push-ups, 15 air squats.",
+      phases: [ { type: "amrap", durationSec: 1200, exercises: [
+        { name: "Pull-ups", reps: 5 }, { name: "Push-ups", reps: 10 }, { name: "Air Squats", reps: 15 }
+      ] } ]
+    },
+    { id: "diane", name: "Diane", category: "girl",
+      description: "21-15-9 for time: deadlifts (225/155 lb), handstand push-ups.",
+      phases: [ { type: "rounds", exercises: [
+        { name: "Deadlifts (225/155)", ladder: [21, 15, 9] }, { name: "Handstand Push-ups", ladder: [21, 15, 9] }
+      ] } ]
+    },
+    { id: "elizabeth", name: "Elizabeth", category: "girl",
+      description: "21-15-9 for time: cleans (135/95 lb), ring dips.",
+      phases: [ { type: "rounds", exercises: [
+        { name: "Cleans (135/95)", ladder: [21, 15, 9] }, { name: "Ring Dips", ladder: [21, 15, 9] }
+      ] } ]
+    },
+    { id: "fran", name: "Fran", category: "girl",
+      description: "21-15-9 for time: thrusters (95/65 lb), pull-ups.",
+      phases: [ { type: "rounds", exercises: [
+        { name: "Thrusters (95/65)", ladder: [21, 15, 9] }, { name: "Pull-ups", ladder: [21, 15, 9] }
+      ] } ]
+    },
+    { id: "grace", name: "Grace", category: "girl",
+      description: "For time: 30 clean and jerks (135/95 lb).",
+      phases: [ { type: "rounds", totalRounds: 1, exercises: [ { name: "Clean & Jerks (135/95)", reps: 30 } ] } ]
+    },
+    { id: "helen", name: "Helen", category: "girl",
+      description: "3 rounds for time: 400m run, 21 kettlebell swings (53/35 lb), 12 pull-ups.",
+      phases: [ { type: "rounds", totalRounds: 3, exercises: [
+        { name: "Run", detail: "400m" }, { name: "KB Swings (53/35)", reps: 21 }, { name: "Pull-ups", reps: 12 }
+      ] } ]
+    },
+    { id: "isabel", name: "Isabel", category: "girl",
+      description: "For time: 30 snatches (135/95 lb).",
+      phases: [ { type: "rounds", totalRounds: 1, exercises: [ { name: "Snatches (135/95)", reps: 30 } ] } ]
+    },
+    { id: "jackie", name: "Jackie", category: "girl",
+      description: "For time: 1000m row, 50 thrusters (45 lb), 30 pull-ups.",
+      phases: [ { type: "rounds", totalRounds: 1, exercises: [
+        { name: "Row", detail: "1000m" }, { name: "Thrusters (45)", reps: 50 }, { name: "Pull-ups", reps: 30 }
+      ] } ]
+    },
+    { id: "karen", name: "Karen", category: "girl",
+      description: "For time: 150 wall-ball shots (20/14 lb).",
+      phases: [ { type: "rounds", totalRounds: 1, exercises: [ { name: "Wall-ball Shots (20/14)", reps: 150 } ] } ]
+    },
+    { id: "kelly", name: "Kelly", category: "girl",
+      description: "5 rounds for time: 400m run, 30 box jumps (24/20 in), 30 wall-ball shots (20/14 lb).",
+      phases: [ { type: "rounds", totalRounds: 5, exercises: [
+        { name: "Run", detail: "400m" }, { name: "Box Jumps (24/20)", reps: 30 }, { name: "Wall-ball Shots (20/14)", reps: 30 }
+      ] } ]
+    },
+    { id: "mary", name: "Mary", category: "girl",
+      description: "AMRAP 20 minutes: 5 handstand push-ups, 10 alternating pistols, 15 pull-ups.",
+      phases: [ { type: "amrap", durationSec: 1200, exercises: [
+        { name: "Handstand Push-ups", reps: 5 }, { name: "Pistols (alt.)", reps: 10 }, { name: "Pull-ups", reps: 15 }
+      ] } ]
     }
   ];
+
+  var CATEGORIES = [ { key: "hero", label: "Hero WODs" }, { key: "girl", label: "The Girls" } ];
 
   function getWorkout(id) {
     for (var i = 0; i < WORKOUTS.length; i++) if (WORKOUTS[i].id === id) return WORKOUTS[i];
     return null;
+  }
+
+  function deepClone(v) { return JSON.parse(JSON.stringify(v)); }
+
+  function getTotalRounds(phase) {
+    for (var i = 0; i < phase.exercises.length; i++) if (phase.exercises[i].ladder) return phase.exercises[i].ladder.length;
+    return phase.totalRounds;
+  }
+
+  function displayQty(ex, roundIdx0) {
+    if (ex.detail != null) return ex.detail;
+    var r = ex.ladder ? ex.ladder[roundIdx0] : ex.reps;
+    return r != null ? String(r) : "";
+  }
+
+  function formatSummary(workout) {
+    for (var i = 0; i < workout.phases.length; i++) {
+      var p = workout.phases[i];
+      if (p.type === "amrap") return "AMRAP " + fmtClock(p.durationSec * 1000);
+      if (p.type === "emom") return "EMOM " + p.totalIntervals + ":00";
+    }
+    return "For Time";
   }
 
   /* ---------- Persistence ---------- */
@@ -211,11 +401,16 @@
   function loadStore() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { activeSession: null, history: [] };
-      var parsed = JSON.parse(raw);
-      return { activeSession: parsed.activeSession || null, history: parsed.history || [] };
+      var parsed = raw ? JSON.parse(raw) : {};
+      var active = parsed.activeSession && parsed.activeSession.phases ? parsed.activeSession : null;
+      return {
+        activeSession: active,
+        history: parsed.history || [],
+        customizations: parsed.customizations || {},
+        settings: Object.assign({ sound: true, keepAwake: true }, parsed.settings || {})
+      };
     } catch (e) {
-      return { activeSession: null, history: [] };
+      return { activeSession: null, history: [], customizations: {}, settings: { sound: true, keepAwake: true } };
     }
   }
   function saveStore() {
@@ -223,8 +418,10 @@
   }
 
   var store = loadStore();
-  var view = "home"; /* home | history */
+  var view = "home"; /* home | history | settings | customize */
+  var customizeWorkoutId = null;
   var wakeLock = null;
+  var audioCtx = null;
 
   /* ---------- Time helpers ---------- */
   function fmtClock(ms) {
@@ -248,33 +445,50 @@
     return Math.max(0, end - session.startedAt - session.totalPausedMs);
   }
 
-  /* ---------- Session lifecycle ---------- */
-  function startWorkout(workoutId) {
-    var workout = getWorkout(workoutId);
-    if (!workout) return;
-    store.activeSession = {
-      workoutId: workoutId,
-      startedAt: Date.now(),
-      pausedAt: null,
-      totalPausedMs: 0,
-      phaseIndex: 0,
-      roundNum: 1,
-      progress: newProgress(workout.phases[0]),
-      splits: [],
-      finished: false,
-      finishedAt: null
-    };
-    saveStore();
-    requestWakeLock();
+  /* ---------- Sound ---------- */
+  function ensureAudio() {
+    if (audioCtx) return;
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  function beep(freq, durMs) {
+    if (!store.settings.sound || !audioCtx) return;
+    try {
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      var now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.3, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durMs / 1000);
+      osc.start(now); osc.stop(now + durMs / 1000 + 0.02);
+    } catch (e) {}
   }
 
+  /* ---------- Session lifecycle ---------- */
   function newProgress(phase) {
-    if (phase.type === "rounds") return phase.exercises.map(function () { return false; });
+    if (phase.type === "rounds" || phase.type === "amrap") return phase.exercises.map(function () { return false; });
     return null;
   }
 
-  function currentPhase(session, workout) {
-    return workout.phases[session.phaseIndex];
+  function startWorkoutWithPhases(workoutId, phases) {
+    var workout = getWorkout(workoutId);
+    if (!workout) return;
+    store.customizations[workoutId] = deepClone(phases);
+    ensureAudio();
+    store.activeSession = {
+      workoutId: workoutId,
+      phases: phases,
+      startedAt: Date.now(), pausedAt: null, totalPausedMs: 0,
+      phaseIndex: 0, phaseStartMs: 0, roundNum: 1,
+      progress: newProgress(phases[0]),
+      resting: null, phaseTimeUp: false, emomLastBeep: -1,
+      splits: [], finished: false, finishedAt: null
+    };
+    view = "home";
+    saveStore();
+    requestWakeLock();
   }
 
   function togglePause(session) {
@@ -287,48 +501,63 @@
     saveStore();
   }
 
-  function completeRunPhase(session, workout) {
-    var phase = currentPhase(session, workout);
+  function completeRunPhase(session) {
+    var phase = session.phases[session.phaseIndex];
     session.splits.push({ type: "run", label: phase.label, atMs: elapsedMs(session) });
-    advancePhase(session, workout);
+    advancePhase(session);
   }
 
-  function tapExercise(session, workout, exIndex) {
-    var phase = currentPhase(session, workout);
-    if (phase.type !== "rounds" || session.progress[exIndex]) return;
+  function skipRest(session) {
+    var phase = session.phases[session.phaseIndex];
+    session.resting = null;
+    session.roundNum += 1;
+    session.progress = newProgress(phase);
+    saveStore();
+  }
+
+  function tapExercise(session, exIndex) {
+    var phase = session.phases[session.phaseIndex];
+    if (session.resting) return;
+    if (phase.type !== "rounds" && phase.type !== "amrap") return;
+    if (session.progress[exIndex]) return;
     session.progress[exIndex] = true;
     if (session.progress.every(function (v) { return v; })) {
       session.splits.push({ type: "round", roundNum: session.roundNum, atMs: elapsedMs(session) });
-      if (session.roundNum < phase.totalRounds) {
+      if (phase.type === "amrap") {
         session.roundNum += 1;
         session.progress = newProgress(phase);
       } else {
-        advancePhase(session, workout);
+        var totalRounds = getTotalRounds(phase);
+        if (session.roundNum < totalRounds) {
+          if (phase.restSec) session.resting = { untilMs: elapsedMs(session) + phase.restSec * 1000 };
+          else { session.roundNum += 1; session.progress = newProgress(phase); }
+        } else {
+          advancePhase(session);
+        }
       }
     }
     saveStore();
   }
 
-  function advancePhase(session, workout) {
+  function advancePhase(session) {
     session.phaseIndex += 1;
     session.roundNum = 1;
-    if (session.phaseIndex >= workout.phases.length) {
-      finishWorkout(session, workout);
-      return;
-    }
-    session.progress = newProgress(workout.phases[session.phaseIndex]);
+    session.resting = null;
+    session.phaseTimeUp = false;
+    session.emomLastBeep = -1;
+    if (session.phaseIndex >= session.phases.length) { finishWorkout(session); return; }
+    session.phaseStartMs = elapsedMs(session);
+    session.progress = newProgress(session.phases[session.phaseIndex]);
     saveStore();
   }
 
-  function finishWorkout(session, workout) {
+  function finishWorkout(session) {
+    var workout = getWorkout(session.workoutId);
     session.finished = true;
     session.finishedAt = elapsedMs(session);
     store.history.unshift({
-      workoutId: workout.id,
-      name: workout.name,
-      date: new Date().toISOString(),
-      totalMs: session.finishedAt,
-      splits: session.splits
+      workoutId: workout.id, name: workout.name,
+      date: new Date().toISOString(), totalMs: session.finishedAt, splits: session.splits
     });
     saveStore();
     releaseWakeLock();
@@ -346,12 +575,51 @@
     saveStore();
   }
 
+  /* ---------- Time-driven state (rest countdowns, AMRAP/EMOM clocks) ---------- */
+  function tick() {
+    var session = store.activeSession;
+    if (session && !session.finished && !session.pausedAt) {
+      var phase = session.phases[session.phaseIndex];
+      if (session.resting) {
+        if (elapsedMs(session) >= session.resting.untilMs) skipRest(session);
+      } else if (phase.type === "amrap") {
+        var remainA = phase.durationSec * 1000 - (elapsedMs(session) - session.phaseStartMs);
+        if (remainA <= 0 && !session.phaseTimeUp) {
+          var partialReps = 0;
+          for (var i = 0; i < phase.exercises.length; i++) if (session.progress[i]) partialReps += (phase.exercises[i].reps || 0);
+          session.splits.push({ type: "amrap", rounds: session.roundNum - 1, partialReps: partialReps, atMs: elapsedMs(session) });
+          session.phaseTimeUp = true;
+          beep(220, 500);
+          advancePhase(session);
+          saveStore();
+        }
+      } else if (phase.type === "emom") {
+        var inPhase = elapsedMs(session) - session.phaseStartMs;
+        var totalMs = phase.totalIntervals * phase.intervalSec * 1000;
+        if (inPhase >= totalMs && !session.phaseTimeUp) {
+          session.splits.push({ type: "emom", atMs: elapsedMs(session) });
+          session.phaseTimeUp = true;
+          beep(220, 500);
+          advancePhase(session);
+          saveStore();
+        } else if (inPhase < totalMs) {
+          var curInterval = Math.floor(inPhase / (phase.intervalSec * 1000)) + 1;
+          if (curInterval !== session.emomLastBeep) {
+            beep(880, 150);
+            session.emomLastBeep = curInterval;
+            saveStore();
+          }
+        }
+      }
+    }
+    render();
+  }
+
   /* ---------- Wake Lock (best effort, keeps screen on) ---------- */
   function requestWakeLock() {
+    if (!store.settings.keepAwake) return;
     if (!("wakeLock" in navigator)) return;
-    navigator.wakeLock.request("screen").then(function (lock) {
-      wakeLock = lock;
-    }).catch(function () {});
+    navigator.wakeLock.request("screen").then(function (lock) { wakeLock = lock; }).catch(function () {});
   }
   function releaseWakeLock() {
     if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; }
@@ -370,26 +638,19 @@
     var session = store.activeSession;
     var html = "";
 
-    if (session && !session.finished) {
-      html = renderActive(session);
-    } else if (session && session.finished) {
-      html = renderSummary(session);
-    } else if (view === "history") {
-      html = renderHistory();
-    } else {
-      html = renderHome();
-    }
+    if (session && !session.finished) html = renderActive(session);
+    else if (session && session.finished) html = renderSummary(session);
+    else if (view === "history") html = renderHistory();
+    else if (view === "settings") html = renderSettings();
+    else if (view === "customize") html = renderCustomize(customizeWorkoutId);
+    else html = renderHome();
 
     app.innerHTML = html;
     bindEvents();
 
     var needsTick = session && !session.finished && !session.pausedAt;
-    if (needsTick && !tickTimer) {
-      tickTimer = setInterval(render, 500);
-    } else if (!needsTick && tickTimer) {
-      clearInterval(tickTimer);
-      tickTimer = null;
-    }
+    if (needsTick && !tickTimer) tickTimer = setInterval(tick, 500);
+    else if (!needsTick && tickTimer) { clearInterval(tickTimer); tickTimer = null; }
   }
 
   function topbar(right) {
@@ -398,19 +659,31 @@
 
   function renderHome() {
     var s = "";
-    s += topbar('<button class="link-btn" data-action="nav-history">Log</button>');
+    s += topbar('<div class="topbar-actions"><button class="link-btn" data-action="nav-settings">Settings</button><button class="link-btn" data-action="nav-history">Log</button></div>');
     s += '<div class="content">';
     s += '<div class="home-lede">Chalk up. Pick today’s work.</div>';
-    for (var i = 0; i < WORKOUTS.length; i++) {
-      var w = WORKOUTS[i];
-      s += '<div class="wod-card" data-action="start" data-id="' + w.id + '">' +
-        '<div class="wod-name">' + w.name + "</div>" +
-        '<div class="wod-desc">' + w.description + "</div>" +
-        (w.tag ? '<span class="wod-tag">' + w.tag + "</span>" : "") +
-        "</div>";
+    for (var c = 0; c < CATEGORIES.length; c++) {
+      var cat = CATEGORIES[c];
+      var items = WORKOUTS.filter(function (w) { return w.category === cat.key; });
+      if (!items.length) continue;
+      s += '<div class="section-header">' + cat.label + "</div>";
+      for (var i = 0; i < items.length; i++) {
+        var w = items[i];
+        s += '<div class="wod-card" data-action="start" data-id="' + w.id + '">' +
+          '<div class="wod-name">' + w.name + "</div>" +
+          '<div class="wod-desc">' + w.description + "</div>" +
+          '<div class="wod-meta"><span class="wod-tag">' + cat.label + '</span><span class="wod-format">' + formatSummary(w) + "</span></div>" +
+          "</div>";
+      }
     }
     s += "</div>";
     return s;
+  }
+
+  function historyScoreLine(entry) {
+    var last = entry.splits[entry.splits.length - 1];
+    if (last && last.type === "amrap") return last.rounds + " rounds + " + last.partialReps + " reps";
+    return fmtClock(entry.totalMs);
   }
 
   function renderHistory() {
@@ -423,8 +696,140 @@
       for (var i = 0; i < store.history.length; i++) {
         var h = store.history[i];
         s += '<div class="history-item"><div class="row1"><span class="hname">' + h.name + '</span><span class="htime">' +
-          fmtClock(h.totalMs) + '</span></div><div class="row2">' + fmtDate(h.date) + "</div></div>";
+          historyScoreLine(h) + '</span></div><div class="row2">' + fmtDate(h.date) + "</div></div>";
       }
+    }
+    s += "</div>";
+    return s;
+  }
+
+  function renderSettings() {
+    var s = "";
+    s += topbar('<button class="link-btn" data-action="nav-home">Board</button>');
+    s += '<div class="content">';
+    s += '<div class="scoreboard"><div class="headline">Settings</div></div>';
+    s += '<div class="phase-card">';
+    s += '<div class="field-row toggle-row" data-action="toggle-sound"><span>Sound cues</span><span class="switch' + (store.settings.sound ? " on" : "") + '"></span></div>';
+    s += '<div class="field-row toggle-row" data-action="toggle-keepawake"><span>Keep screen awake</span><span class="switch' + (store.settings.keepAwake ? " on" : "") + '"></span></div>';
+    s += "</div>";
+    s += '<button class="btn btn-ghost" data-action="clear-history">Clear Workout History</button>';
+    s += '<div class="footer-note">' + WORKOUTS.length + ' workouts on the board</div>';
+    s += "</div>";
+    return s;
+  }
+
+  function fieldRow(label, type, id, value) {
+    return '<label class="field-row"><span>' + label + '</span><input type="' + type + '" id="' + id + '" value="' + value + '"' +
+      (type === "number" ? ' min="0"' : "") + " /></label>";
+  }
+
+  function renderPhaseEditor(phase, pi) {
+    if (phase.type === "run") {
+      return '<div class="phase-card"><div class="phase-card-title">' + (pi + 1) + ". Run</div>" +
+        '<div class="phase-card-note">' + phase.label + " — not editable, just a cardio marker.</div></div>";
+    }
+    if (phase.type === "rounds") {
+      var hasLadder = phase.exercises.some(function (e) { return e.ladder; });
+      var s = '<div class="phase-card"><div class="phase-card-title">' + (pi + 1) + ". " + (hasLadder ? "Rep Ladder" : "Rounds") + "</div>";
+      if (!hasLadder) s += fieldRow("Rounds", "number", "p" + pi + "-rounds", phase.totalRounds);
+      for (var ei = 0; ei < phase.exercises.length; ei++) {
+        var ex = phase.exercises[ei];
+        if (ex.detail != null) s += '<div class="field-row field-static"><span>' + ex.name + '</span><span>' + ex.detail + "</span></div>";
+        else if (ex.ladder) s += fieldRow(ex.name, "text", "p" + pi + "-ex" + ei + "-ladder", ex.ladder.join(","));
+        else s += fieldRow(ex.name, "number", "p" + pi + "-ex" + ei + "-reps", ex.reps);
+      }
+      if (phase.restSec != null) s += fieldRow("Rest between rounds (sec)", "number", "p" + pi + "-rest", phase.restSec);
+      s += "</div>";
+      return s;
+    }
+    if (phase.type === "amrap" || phase.type === "emom") {
+      var minutes = phase.type === "amrap" ? phase.durationSec / 60 : phase.totalIntervals;
+      var s2 = '<div class="phase-card"><div class="phase-card-title">' + (pi + 1) + ". " + (phase.type === "amrap" ? "AMRAP" : "EMOM") + "</div>";
+      s2 += fieldRow("Duration (minutes)", "number", "p" + pi + "-minutes", minutes);
+      for (var ei2 = 0; ei2 < phase.exercises.length; ei2++) {
+        var ex2 = phase.exercises[ei2];
+        if (ex2.detail != null) s2 += '<div class="field-row field-static"><span>' + ex2.name + '</span><span>' + ex2.detail + "</span></div>";
+        else s2 += fieldRow(ex2.name, "number", "p" + pi + "-ex" + ei2 + "-reps", ex2.reps);
+      }
+      s2 += "</div>";
+      return s2;
+    }
+    return "";
+  }
+
+  function renderCustomize(workoutId) {
+    var workout = getWorkout(workoutId);
+    var basePhases = store.customizations[workoutId] || workout.phases;
+    var s = "";
+    s += topbar('<button class="link-btn" data-action="nav-home">Cancel</button>');
+    s += '<div class="content">';
+    s += '<div class="scoreboard"><div class="headline">' + workout.name + '</div><div class="subline">' + workout.description + "</div></div>";
+    s += '<div class="customize-form">';
+    for (var pi = 0; pi < basePhases.length; pi++) s += renderPhaseEditor(basePhases[pi], pi);
+    s += "</div>";
+    s += '<button class="btn btn-primary" data-action="customize-start">Start Workout</button>';
+    s += '<button class="btn btn-ghost" data-action="customize-reset">Reset to Rx</button>';
+    s += "</div>";
+    return s;
+  }
+
+  function collectCustomizedPhases(workoutId) {
+    var workout = getWorkout(workoutId);
+    var basePhases = deepClone(store.customizations[workoutId] || workout.phases);
+    for (var pi = 0; pi < basePhases.length; pi++) {
+      var phase = basePhases[pi];
+      if (phase.type === "rounds") {
+        var hasLadder = phase.exercises.some(function (e) { return e.ladder; });
+        if (!hasLadder) {
+          var roundsInput = document.getElementById("p" + pi + "-rounds");
+          if (roundsInput) phase.totalRounds = Math.max(1, parseInt(roundsInput.value, 10) || phase.totalRounds);
+        }
+        for (var ei = 0; ei < phase.exercises.length; ei++) {
+          var ex = phase.exercises[ei];
+          if (ex.ladder) {
+            var lInput = document.getElementById("p" + pi + "-ex" + ei + "-ladder");
+            if (lInput) {
+              var nums = lInput.value.split(",").map(function (v) { return parseInt(v.trim(), 10); }).filter(function (n) { return !isNaN(n) && n > 0; });
+              if (nums.length) ex.ladder = nums;
+            }
+          } else if (ex.detail == null) {
+            var rInput = document.getElementById("p" + pi + "-ex" + ei + "-reps");
+            if (rInput) ex.reps = Math.max(1, parseInt(rInput.value, 10) || ex.reps);
+          }
+        }
+        var ladderLens = phase.exercises.filter(function (e) { return e.ladder; }).map(function (e) { return e.ladder.length; });
+        if (ladderLens.length) {
+          var minLen = Math.min.apply(null, ladderLens);
+          phase.exercises.forEach(function (e) { if (e.ladder) e.ladder = e.ladder.slice(0, minLen); });
+        }
+        var restInput = document.getElementById("p" + pi + "-rest");
+        if (restInput) phase.restSec = Math.max(0, parseInt(restInput.value, 10) || 0);
+      } else if (phase.type === "amrap" || phase.type === "emom") {
+        var minInput = document.getElementById("p" + pi + "-minutes");
+        if (minInput) {
+          var fallback = phase.type === "amrap" ? phase.durationSec / 60 : phase.totalIntervals;
+          var mins = Math.max(1, parseInt(minInput.value, 10) || fallback);
+          if (phase.type === "amrap") phase.durationSec = mins * 60; else phase.totalIntervals = mins;
+        }
+        for (var ei2 = 0; ei2 < phase.exercises.length; ei2++) {
+          var ex2 = phase.exercises[ei2];
+          if (ex2.detail != null) continue;
+          var rInput2 = document.getElementById("p" + pi + "-ex" + ei2 + "-reps");
+          if (rInput2) ex2.reps = Math.max(1, parseInt(rInput2.value, 10) || ex2.reps);
+        }
+      }
+    }
+    return basePhases;
+  }
+
+  function renderChecklist(phase, roundIdx0, progress) {
+    var s = '<div class="checklist">';
+    for (var i = 0; i < phase.exercises.length; i++) {
+      var ex = phase.exercises[i];
+      var done = progress[i];
+      s += '<div class="check-row' + (done ? " done" : "") + '" data-action="ex" data-idx="' + i + '">' +
+        '<span class="box">' + (done ? "✓" : "") + '</span>' +
+        '<span class="label"><span class="reps">' + displayQty(ex, roundIdx0) + '</span> ' + ex.name + "</span></div>";
     }
     s += "</div>";
     return s;
@@ -432,39 +837,50 @@
 
   function renderActive(session) {
     var workout = getWorkout(session.workoutId);
-    var phase = currentPhase(session, workout);
+    var phase = session.phases[session.phaseIndex];
     var s = "";
     s += topbar('<button class="link-btn" data-action="end">End</button>');
-
     s += '<div class="content">';
-    s += '<div class="timer-board' + (session.pausedAt ? " is-paused" : "") + '">' +
-      '<div class="clock">' + fmtClock(elapsedMs(session)) + "</div>" +
+    s += '<div class="timer-board' + (session.pausedAt ? " is-paused" : "") + '"><div class="clock">' + fmtClock(elapsedMs(session)) + "</div>" +
       '<div class="phase-tag">' + (session.pausedAt ? "<b>PAUSED</b> &middot; " : "") + workout.name + "</div></div>";
 
     if (phase.type === "run") {
-      s += '<div class="scoreboard"><div class="headline">' + phase.label + '</div>' +
-        '<div class="subline">Tap in when you cross the line</div></div>';
-      s += '<button class="btn btn-primary" data-action="run-done">Finished Run</button>';
+      s += '<div class="scoreboard"><div class="headline">' + phase.label + '</div><div class="subline">Tap in when you cross the line</div></div>';
+      s += '<button class="btn btn-primary" data-action="run-done">Finished</button>';
     } else if (phase.type === "rounds") {
-      s += '<div class="scoreboard"><div class="headline">Round <em>' + session.roundNum + "</em> / " + phase.totalRounds + "</div>" +
-        '<div class="subline">Tap each movement as you finish it</div></div>';
+      var totalRounds = getTotalRounds(phase);
+      if (session.resting) {
+        var remain = Math.max(0, session.resting.untilMs - elapsedMs(session));
+        s += '<div class="scoreboard"><div class="headline">Rest</div><div class="subline">Next: Round ' + (session.roundNum + 1) + " / " + totalRounds + "</div></div>";
+        s += '<div class="timer-board is-paused"><div class="clock">' + fmtClock(remain) + '</div><div class="phase-tag">Resting</div></div>';
+        s += '<button class="btn btn-ghost" data-action="skip-rest">Skip Rest</button>';
+      } else {
+        s += '<div class="scoreboard"><div class="headline">Round <em>' + session.roundNum + "</em> / " + totalRounds + "</div><div class=\"subline\">Tap each movement as you finish it</div></div>";
+        s += renderChecklist(phase, session.roundNum - 1, session.progress);
+      }
+    } else if (phase.type === "amrap") {
+      var remainA = Math.max(0, phase.durationSec * 1000 - (elapsedMs(session) - session.phaseStartMs));
+      s += '<div class="scoreboard"><div class="headline">AMRAP</div><div class="subline">Round ' + session.roundNum + " — time remaining</div></div>";
+      s += '<div class="timer-board"><div class="clock">' + fmtClock(remainA) + '</div><div class="phase-tag">Remaining</div></div>';
+      s += renderChecklist(phase, 0, session.progress);
+    } else if (phase.type === "emom") {
+      var inPhase = elapsedMs(session) - session.phaseStartMs;
+      var curInterval = Math.min(phase.totalIntervals, Math.floor(inPhase / (phase.intervalSec * 1000)) + 1);
+      var remainE = Math.max(0, phase.intervalSec * 1000 - (inPhase % (phase.intervalSec * 1000)));
+      s += '<div class="scoreboard"><div class="headline">Minute <em>' + curInterval + "</em> / " + phase.totalIntervals + '</div><div class="subline">Every minute, perform:</div></div>';
+      s += '<div class="timer-board"><div class="clock">' + fmtClock(remainE) + '</div><div class="phase-tag">Until Next Minute</div></div>';
       s += '<div class="checklist">';
       for (var i = 0; i < phase.exercises.length; i++) {
         var ex = phase.exercises[i];
-        var done = session.progress[i];
-        s += '<div class="check-row' + (done ? " done" : "") + '" data-action="ex" data-idx="' + i + '">' +
-          '<span class="box">' + (done ? "✓" : "") + '</span>' +
-          '<span class="label"><span class="reps">' + ex.reps + '</span> ' + ex.name + "</span></div>";
+        s += '<div class="check-row ref-row"><span class="box"></span><span class="label"><span class="reps">' + displayQty(ex, 0) + '</span> ' + ex.name + "</span></div>";
       }
       s += "</div>";
     }
 
-    s += '<div class="btn-row"><button class="btn btn-ghost" data-action="pause">' +
-      (session.pausedAt ? "Resume" : "Pause") + "</button></div>";
+    s += '<div class="btn-row"><button class="btn btn-ghost" data-action="pause">' + (session.pausedAt ? "Resume" : "Pause") + "</button></div>";
 
     var splits = renderSplits(session);
     if (splits) s += splits;
-
     s += "</div>";
     return s;
   }
@@ -474,9 +890,12 @@
     var s = '<div class="splits-label">Splits</div><div class="splits">';
     var rows = session.splits.slice().reverse();
     for (var i = 0; i < rows.length; i++) {
-      var sp = rows[i];
-      var label = sp.type === "run" ? sp.label : "Round " + sp.roundNum;
-      s += '<div class="split-row"><span>' + label + "</span><b>" + fmtClock(sp.atMs) + "</b></div>";
+      var sp = rows[i], label, value;
+      if (sp.type === "run") { label = sp.label; value = fmtClock(sp.atMs); }
+      else if (sp.type === "round") { label = "Round " + sp.roundNum; value = fmtClock(sp.atMs); }
+      else if (sp.type === "amrap") { label = "AMRAP Score"; value = sp.rounds + " rounds + " + sp.partialReps + " reps"; }
+      else { label = "EMOM"; value = "Complete"; }
+      s += '<div class="split-row"><span>' + label + "</span><b>" + value + "</b></div>";
     }
     s += "</div>";
     return s;
@@ -489,33 +908,12 @@
     s += '<div class="content">';
     s += '<div class="scoreboard"><div class="headline">' + workout.name + " — Done</div></div>";
     s += '<div class="timer-board"><div class="clock">' + fmtClock(session.finishedAt) + '</div><div class="phase-tag">Total Time</div></div>';
-
-    var runSplits = session.splits.filter(function (sp) { return sp.type === "run"; });
-    var roundSplits = session.splits.filter(function (sp) { return sp.type === "round"; });
-
-    s += '<div class="result-sheet">';
-    if (runSplits[0]) s += resultRow(runSplits[0].label, fmtClock(runSplits[0].atMs));
-    if (roundSplits.length > 0) {
-      var lastRoundsMs = roundSplits[roundSplits.length - 1].atMs;
-      var firstBaseMs = runSplits[0] ? runSplits[0].atMs : 0;
-      var roundsDuration = lastRoundsMs - firstBaseMs;
-      s += resultRow("Rounds (" + roundSplits.length + ")", fmtClock(roundsDuration));
-      s += resultRow("Avg round pace", fmtClock(roundsDuration / roundSplits.length));
-    }
-    if (runSplits[1]) {
-      var prevMs = roundSplits.length ? roundSplits[roundSplits.length - 1].atMs : (runSplits[0] ? runSplits[0].atMs : 0);
-      s += resultRow(runSplits[1].label, fmtClock(runSplits[1].atMs - prevMs));
-    }
-    s += "</div>";
-
+    var splits = renderSplits(session);
+    if (splits) s += splits;
     s += '<button class="btn btn-primary" data-action="dismiss-summary">Back to Board</button>';
     s += '<button class="btn btn-ghost" data-action="nav-history">View Log</button>';
     s += "</div>";
     return s;
-  }
-
-  function resultRow(label, value) {
-    return '<div class="result-row"><span class="rlabel">' + label + '</span><span class="rvalue">' + value + "</span></div>";
   }
 
   function bindEvents() {
@@ -524,15 +922,25 @@
       node.addEventListener("click", function () {
         var action = node.getAttribute("data-action");
         var session = store.activeSession;
-        var workout = session ? getWorkout(session.workoutId) : null;
-        if (action === "start") startWorkout(node.getAttribute("data-id"));
+        if (action === "start") { customizeWorkoutId = node.getAttribute("data-id"); view = "customize"; }
         else if (action === "nav-history") view = "history";
         else if (action === "nav-home") view = "home";
-        else if (action === "run-done") completeRunPhase(session, workout);
-        else if (action === "ex") tapExercise(session, workout, parseInt(node.getAttribute("data-idx"), 10));
+        else if (action === "nav-settings") view = "settings";
+        else if (action === "run-done") completeRunPhase(session);
+        else if (action === "ex") tapExercise(session, parseInt(node.getAttribute("data-idx"), 10));
         else if (action === "pause") togglePause(session);
         else if (action === "end") endWorkoutEarly();
+        else if (action === "skip-rest") skipRest(session);
         else if (action === "dismiss-summary") dismissSummary();
+        else if (action === "toggle-sound") { store.settings.sound = !store.settings.sound; saveStore(); }
+        else if (action === "toggle-keepawake") {
+          store.settings.keepAwake = !store.settings.keepAwake; saveStore();
+          if (!store.settings.keepAwake) releaseWakeLock();
+          else if (store.activeSession && !store.activeSession.finished) requestWakeLock();
+        }
+        else if (action === "clear-history") { if (confirm("Clear all logged workout times?")) { store.history = []; saveStore(); } }
+        else if (action === "customize-start") { startWorkoutWithPhases(customizeWorkoutId, collectCustomizedPhases(customizeWorkoutId)); }
+        else if (action === "customize-reset") { delete store.customizations[customizeWorkoutId]; saveStore(); }
         render();
       });
     });
